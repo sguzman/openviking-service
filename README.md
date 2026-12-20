@@ -17,6 +17,19 @@ A small, **standalone deployment repository** for one central, locally hosted [O
 
 The MCP endpoint is part of the official server, **not** a separate MCP process. This repository deliberately does not install VikingBot or the OpenViking Gateway.
 
+## Nix build candidate
+
+The x86_64 Linux flake exports `packages.x86_64-linux.openviking-runtime` and a runtime smoke check. It uses Python 3.13, the published OpenViking 0.5.0 wheel, and the CPU local-embedding extra. The upstream lock in `upstream/uv.lock` is copied from [OpenViking commit 20f9c11362ad16193b0daa4a414e1095061af427](https://github.com/volcengine/OpenViking/tree/20f9c11362ad16193b0daa4a414e1095061af427). The Nix expression replaces the editable root with the hash-pinned published wheel. The llama.cpp dependency may require a CPU compilation.
+
+From the existing checkout, build and smoke-test without activating the service
+
+~~~sh
+git pull --ff-only
+nix build --no-link .#checks.x86_64-linux.runtime
+~~~
+
+This check imports OpenViking and llama-cpp-python and checks the server executable. The existing systemd unit and uv installation remain unchanged. The Nix runtime is a build candidate until the host build and service cutover are verified.
+
 ## First-time setup
 
 Prerequisite: uv installed and a working user-level systemd manager. Install uv with your normal package manager if missing, e.g. on EndeavourOS:
