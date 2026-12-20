@@ -118,3 +118,16 @@ Activation re-runs `doctor` and restarts the service. Always back up the data/co
 - [Authentication](https://docs.openviking.ai/en/guides/02-authentication)
 
 Upstream code is AGPL-3.0; this repository contains independent deployment files under its own LICENSE. Review upstream obligations if distributing a modified upstream service.
+
+## Nix launcher
+
+The flake exports `lib.mkLauncher { pkgs, openviking }`, where `openviking`
+is a separately packaged OpenViking 0.5.0 runtime containing
+`bin/openviking-server` and the required local CPU embedding dependencies.
+The launcher preserves the existing loopback endpoint and private config path.
+Arguments are passed through for commands such as `doctor`.
+
+Run `nix flake check` for the synthetic launcher test. The upstream Python
+runtime is not packaged by this flake yet. No model files, credentials or
+memory databases are included. Keep the systemd user unit and runtime state
+under the deployment owner's control.
