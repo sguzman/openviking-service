@@ -9,6 +9,19 @@
     lib.mkLauncher = {pkgs, openviking}:
       pkgs.callPackage ./nix/launcher.nix {inherit openviking;};
 
+    packages.x86_64-linux.openviking-runtime = import ./nix/runtime.nix {
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    };
+
+    checks.x86_64-linux.runtime = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      runtime = self.packages.x86_64-linux.openviking-runtime;
+    in pkgs.runCommand "openviking-runtime-smoke" {} ''
+      test -x ${runtime}/bin/openviking-server
+      HOME=$TMPDIR ${runtime}/bin/python -c "import openviking; from llama_cpp import Llama"
+      touch "$out"
+    '';
+
     checks.x86_64-linux.launcher = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       fake = pkgs.writeShellScriptBin "openviking-server" ''
