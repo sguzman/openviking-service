@@ -34,6 +34,12 @@ let
       buildSystems.overlays.wheel
       overlay
       (final: prev: {
+        # This legacy sdist has no build-system declaration.
+        sgmllib3k = prev.sgmllib3k.overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or []) ++ final.resolveBuildSystem {
+            setuptools = [];
+          };
+        });
         llama-cpp-python = prev.llama-cpp-python.overrideAttrs (old: {
           nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkgs.cmake pkgs.ninja pkgs.pkg-config ];
           CMAKE_ARGS = "-DGGML_NATIVE=OFF -DGGML_CUDA=OFF";
