@@ -41,7 +41,9 @@ let
           };
         });
         llama-cpp-python = prev.llama-cpp-python.overrideAttrs (old: {
-          nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkgs.cmake pkgs.ninja pkgs.pkg-config ];
+          nativeBuildInputs = (old.nativeBuildInputs or []) ++ final.resolveBuildSystem {
+            scikit-build-core = [];
+          } ++ [ pkgs.cmake pkgs.ninja pkgs.pkg-config ];
           CMAKE_ARGS = "-DGGML_NATIVE=OFF -DGGML_CUDA=OFF";
         });
       })
